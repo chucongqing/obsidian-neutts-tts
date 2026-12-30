@@ -66,8 +66,8 @@ npm run install:my-notes -- "D:\path\to\your-vault"
 
 `install:my-notes` 默认安装到本仓库旁边的 `../my-notes`，也可以像上面那样传入任意 vault 路径。脚本会：
 
-1. 把 `build/` 完整复制到 `<vault>/.obsidian/plugins/neutts-tts-reader/`，**保留已有的 `models/` 和 `data.json`**；
-2. 如果仓库的 `models/` 里有模型而目标插件目录没有，则复制过去（不覆盖已有文件）；
+1. 把 `build/` 原地更新到 `<vault>/.obsidian/plugins/neutts-tts-reader/`，**保留已有的 `models/` 和 `data.json`**；文件按内容比较、只覆盖有变化的文件，因此 Obsidian 正在运行时也能执行（被占用的相同原生 addon 会保留；如果 addon 版本变化，脚本会提示重启 Obsidian 后再运行一次）；
+2. 如果仓库的 `models/` 里有 `.gguf` 模型（或 `japanese/` 词典）而目标插件目录没有，则复制过去（不覆盖已有文件）；
 3. 把 `neutts-tts-reader` 追加到 `<vault>/.obsidian/community-plugins.json`（不会改动其他插件）；
 4. 不改动你的笔记。
 
