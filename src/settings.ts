@@ -132,7 +132,7 @@ export class NeuttsTtsSettingTab extends PluginSettingTab {
       text:
         "模型权重不随插件分发，需要从 Hugging Face（neuphonic/neutts-mini-1）下载：" +
         "先登录 Hugging Face 在模型页面同意 NeuTTS Open License v1.1，然后设置环境变量 HF_TOKEN，" +
-        "运行 npm run fetch-models -- --accept-license（可加 --proxy http://127.0.0.1:10808）。" +
+        "运行 npm run fetch-models -- --accept-license（需要代理时加 --proxy http://<代理IP>:<端口>，或设置 HTTPS_PROXY 环境变量）。" +
         "也可以手动把两个 .gguf 文件复制到上面的模型目录。",
     });
 

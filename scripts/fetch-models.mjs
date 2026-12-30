@@ -6,7 +6,7 @@
 //
 // Usage:
 //   npm run fetch-models -- --accept-license
-//   npm run fetch-models -- --accept-license --proxy http://127.0.0.1:10808
+//   npm run fetch-models -- --accept-license --proxy http://<proxy-ip>:<port>
 //   npm run fetch-models -- --accept-license --dir "D:\vault\.obsidian\plugins\neutts-tts-reader\models"
 //   npm run fetch-models -- --verify-only [--dir ...]
 //   npm run fetch-models -- --accept-license --japanese     # optional Japanese dictionary

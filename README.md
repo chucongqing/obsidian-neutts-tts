@@ -34,8 +34,9 @@
 $env:HF_TOKEN = "hf_xxx"
 npm run fetch-models -- --accept-license
 
-# 需要代理时（脚本也读取 HTTPS_PROXY / HTTP_PROXY 环境变量）
-npm run fetch-models -- --accept-license --proxy http://127.0.0.1:10808
+# 需要代理时：把 PROXY_HOST:PROXY_PORT 换成你的代理 IP 和端口
+# 也可以不写 --proxy，直接设置 HTTPS_PROXY / HTTP_PROXY 环境变量
+npm run fetch-models -- --accept-license --proxy http://PROXY_HOST:PROXY_PORT
 
 # 可选：日语词典（约 107 MB）
 npm run fetch-models -- --accept-license --japanese
@@ -222,7 +223,7 @@ tests/                Vitest 单元测试
 
 - **还没下载模型，怎么确认插件能加载原生组件？** 安装并重启 Obsidian 后，执行命令“检查朗读引擎与模型状态”。如果提示“neuttsjs 1.0.0（runtime 2.0.1）加载成功，22 个内置音色”，说明原生 addon 在 Obsidian 中工作正常，只剩模型文件；如果提示“无法加载 neuttsjs 原生组件”，请把该提示和开发者控制台里的错误一起反馈。
 - **启用后点朗读提示缺少模型？** 插件需要 `neutts-backbone-q8_0.gguf` 和 `neutts-decoder-q8_0.gguf`。先运行 `npm run fetch-models -- --accept-license`，再运行安装脚本，或在设置页把模型目录指向已下载的文件夹；设置页会显示当前模型目录和缺失文件。
-- **模型下载报 HTTP 401/403？** 需要先在 Hugging Face 模型页面同意 NeuTTS 许可，并确认 `HF_TOKEN` 有效；被限流或需要代理时加 `--proxy http://127.0.0.1:10808`。
+- **模型下载报 HTTP 401/403？** 需要先在 Hugging Face 模型页面同意 NeuTTS 许可，并确认 `HF_TOKEN` 有效；被限流或需要代理时加 `--proxy http://<代理IP>:<端口>`（或设置 `HTTPS_PROXY` / `HTTP_PROXY` 环境变量）。
 - **启用后没看到播放器？** 播放器只在有朗读任务时出现；先打开一篇 Markdown 笔记，点击左侧声音图标或执行“朗读当前笔记”。
 - **第一次点朗读要等几秒？** 需要初始化原生模型并合成第一句，属正常现象；之后切句合成会快很多。
 - **没有声音？** 检查系统输出设备和 Obsidian 音量；暂停状态下按钮会显示“继续”。

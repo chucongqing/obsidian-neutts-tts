@@ -4,7 +4,7 @@
 // Usage:
 //   npm install                       # installs JS files (its install script may fetch the addon)
 //   npm run fetch-assets              # verify / re-download the addon from GitHub Releases
-//   npm run fetch-assets -- --proxy http://127.0.0.1:10808
+//   npm run fetch-assets -- --proxy http://<proxy-ip>:<port>
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
