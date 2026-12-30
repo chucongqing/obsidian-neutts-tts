@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ensurePauseAfter, scaledDuration } from "../src/audio-utils";
+import { ensurePauseAfter } from "../src/audio-utils";
 
 describe("ensurePauseAfter", () => {
   const sampleRate = 24_000;
@@ -44,15 +44,5 @@ describe("ensurePauseAfter", () => {
   it("returns the same array for audio that is entirely silent", () => {
     const silent = new Float32Array(sampleRate);
     expect(ensurePauseAfter(silent, 0.5, sampleRate)).toBe(silent);
-  });
-});
-
-describe("scaledDuration", () => {
-  it("divides the buffer duration by the playback rate", () => {
-    expect(scaledDuration(4, 1)).toBe(4);
-    expect(scaledDuration(4, 2)).toBe(2);
-    expect(scaledDuration(4, 0.5)).toBe(8);
-    expect(scaledDuration(4, 0)).toBe(4);
-    expect(scaledDuration(4, Number.NaN)).toBe(4);
   });
 });

@@ -141,7 +141,7 @@ export class PlayerView {
     for (const language of LANGUAGES) this.languageSelect.append(new Option(languageLabel(language.id), language.id));
     this.voiceSelect = this.makeSelect("neutts-player__voice", "音色");
     this.speedSelect = this.makeSelect("neutts-player__speed", "语速");
-    this.speedSelect.title = "通过播放速率实现，变速同时变调";
+    this.speedSelect.title = "变速不变调（WSOLA 时间拉伸）";
     for (const speed of SPEED_OPTIONS) this.speedSelect.append(new Option(formatSpeed(speed), speed.toFixed(1)));
     options.append(
       this.makeField("语言", this.languageSelect),

@@ -82,7 +82,7 @@ export class NeuttsTtsSettingTab extends PluginSettingTab {
     new Setting(containerEl)
       .setName("默认语速")
       .setDesc(
-        `当前：${formatSpeed(this.plugin.settings.speed)}（0.6 慢速 – 1.6 快速）。通过播放速率实现，变速同时会变调。`,
+        `当前：${formatSpeed(this.plugin.settings.speed)}（0.6 慢速 – 1.6 快速）。通过 WSOLA 时间拉伸实现，变速不变调。`,
       )
       .addSlider((slider) => {
         slider

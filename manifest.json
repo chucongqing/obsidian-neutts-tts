@@ -3,7 +3,7 @@
   "name": "NeuTTS 朗读",
   "version": "0.1.0",
   "minAppVersion": "1.5.0",
-  "description": "使用本地 neuttsjs（NeuTTS Mini 1）离线朗读当前笔记，支持 9 种语言、22 个内置音色、从光标处开始、流式播放与语速调节。仅支持桌面端。",
+  "description": "使用本地 neuttsjs（NeuTTS Mini 1）离线朗读当前笔记，支持 9 种语言、22 个内置音色、从光标处开始、流式播放与不变调语速调节。仅支持桌面端。",
   "author": "Chucongqing",
   "isDesktopOnly": true
 }

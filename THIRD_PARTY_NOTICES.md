@@ -65,6 +65,14 @@ License v1.1 (`npm run fetch-models -- --accept-license`).
 
 The manifest with sizes and SHA-256 values comes from `vendor/neuttsjs/lib/models.json`.
 
+## Time stretching
+
+`src/time-stretch.ts` is an original implementation of classic WSOLA (Waveform
+Similarity Overlap-Add) written for this plugin. It does not include third-party
+code. It is used because neither neuttsjs nor the official NeuTTS runtime
+(`runtime/include/neutts.h`: `n_threads`, `data_dir`, `neural_engine`, `telemetry`,
+`reserved`) exposes a speed or pitch parameter.
+
 ## Adapted code
 
 - `src/planner.ts`'s duration estimate mirrors `estimateDuration` from

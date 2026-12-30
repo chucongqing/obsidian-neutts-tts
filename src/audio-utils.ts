@@ -31,9 +31,3 @@ export function ensurePauseAfter(samples: Float32Array, seconds: number, sampleR
   out.set(samples);
   return out;
 }
-
-/** Seconds of audio after applying the playback rate. */
-export function scaledDuration(bufferDuration: number, speed: number): number {
-  const safeSpeed = Number.isFinite(speed) && speed > 0 ? speed : 1;
-  return bufferDuration / safeSpeed;
-}

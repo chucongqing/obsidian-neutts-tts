@@ -185,7 +185,9 @@ describe("ReaderController", () => {
     expect(restarted.jobId).not.toBe(jobId);
     emitAudio(controller, restarted.jobId, 0);
     const source = ctx.sources.at(-1)!;
-    expect(source.playbackRate.value).toBe(1.5);
+    // The buffer is time-stretched offline and scheduled at rate 1 so the pitch is unchanged.
+    expect(source.playbackRate.value).toBe(1);
+    expect(source.buffer?.length).toBe(Math.round(RATE / 1.5));
     // 1 s of audio at 1.5x occupies 0.667 s (plus the 0.06 s scheduling lead).
     expect(controller.getSnapshot().bufferedSeconds).toBeCloseTo(0.06 + 2 / 3, 6);
 

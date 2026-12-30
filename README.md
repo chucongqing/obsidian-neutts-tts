@@ -13,7 +13,7 @@
 - **从光标处开始**：把光标放在想听的位置，执行“朗读当前笔记”即可从该段落开始；播放中再次执行会丢弃旧队列，从新的光标位置重新合成（相当于按光标跳转）。
 - **播放器内跳转**：拖动或点击进度条可跳到任意句子，同样会丢弃旧队列并从目标句重新合成。
 - **完整播放控制**：暂停、继续、停止、再读一遍；播完自动进入完成状态。
-- **语速**：0.6–1.6 倍速，用 Web Audio `playbackRate` 实现（**变速同时变调**）；不提供独立音高调节。
+- **语速（不变调）**：0.6–1.6 倍速。每句音频调度前先做 WSOLA 时间拉伸，再按 1.0× 播放，所以变速只改变节奏、不改变音高；不提供独立音高调节。
 - **Markdown 清洗**：跳过 YAML frontmatter、代码块、行内代码、块级公式、HTML 注释、Obsidian 注释、链接地址、图片/嵌入、标签；保留正文、标题、列表、任务、引用、Callout、表格内容；`[[双链|别名]]` 读别名。
 - **记忆默认设置**：朗读语言、音色、语速、是否从光标开始都会保存到插件数据里。
 - **切换笔记自动停止**，不会把上一篇的音频串到新笔记里。
@@ -128,7 +128,7 @@ npm run install:my-notes -- "D:\path\to\your-vault"
 
 - 默认朗读语言（默认中文）
 - 默认音色（只列出当前默认语言的音色）
-- 默认语速（0.6–1.6，变速同时变调）
+- 默认语速（0.6–1.6，变速不变调）
 - 是否从光标所在段落开始
 - 模型目录（高级，留空使用插件目录下的 `models/`）与模型文件检查结果
 
@@ -137,7 +137,7 @@ npm run install:my-notes -- "D:\path\to\your-vault"
 ```text
 当前笔记 → Markdown 清洗/分块 → planner 切句（≤24 秒/句）
         → NeuttsEngine（createRequire 加载 vendor/neuttsjs 原生 addon）
-        → 逐句 NeuTTSMini.synthesize() → 补句间停顿 → Web Audio 调度队列 → 播放
+        → 逐句 NeuTTSMini.synthesize() → 补句间停顿 → 按语速做 WSOLA 时间拉伸（不变调）→ Web Audio 调度队列 → 播放
 ```
 
 - 文章先由前端按句切分（`src/planner.ts`，纯函数），不生成全部音频。
@@ -150,12 +150,13 @@ npm run install:my-notes -- "D:\path\to\your-vault"
 - 每句播放结束后从调度队列移除，断开节点并清空 AudioBuffer 引用；被停止或跳转丢弃的队列也一样。
 - 跳转、修改语言/音色/语速、切换笔记、停止时：旧作业立即作废（`AbortController` 触发 neuttsjs 取消），已调度节点立刻停止，之后的结果因 `jobId` 不匹配被丢弃。
 - 引擎输出为 24 kHz 单声道 Float32；每句末尾按标点补 0.5 秒（段落 0.75 秒、分句 0.25 秒）静音，再交给播放器。
+- 语速为 1.0× 时音频原样入队；其他语速在调度前用 `src/time-stretch.ts` 的 WSOLA（30 ms 帧、15 ms 重叠、±8 ms 相似度对齐搜索）离线拉伸到 `原长 / 语速`，播放时 `playbackRate` 恒为 1.0，因此音高保持不变。官方 neutts 运行时没有语速/音高参数，这是在播放侧做的时间拉伸。
 
 ## 支持范围与已知限制
 
 - **仅支持桌面端**：插件依赖 Node-API 原生 addon，`manifest.json` 已标记 `isDesktopOnly: true`，移动端不可用。
 - **需要自备模型**：模型权重受 Hugging Face 门控和 NeuTTS Open License v1.1 约束，不随仓库分发；没有模型时插件会显示缺少文件的提示。
-- **语速会变调**：neuttsjs 没有原生语速/音高参数，语速通过 Web Audio `playbackRate` 实现，加快时音调也会升高；没有独立音高调节。
+- **语速是后处理时间拉伸**：neuttsjs / 官方 neutts 运行时没有原生语速或音高参数，语速由插件用 WSOLA 时间拉伸实现，变速不变调；接近 0.6× / 1.6× 时可能有轻微的时间拉伸痕迹，没有独立音高调节。
 - **不做音色克隆**：只使用 22 个内置音色；不下载也不使用 `neutts-voice-encoder-q8_0.gguf`。
 - **单次合成上限 30 秒**：planner 按估算时长把长句拆到 24 秒以内；极端情况下如果仍触发 30 秒截断，该句可能不完整（控制台会有警告）。
 - **日语需要额外词典**：`japanese/sys.dic` 约 103 MB，需要 `npm run fetch-models -- --accept-license --japanese`；否则选择日语朗读会提示缺少词典。
@@ -192,7 +193,8 @@ src/
   protocol.ts         引擎与控制器之间的类型/接口
   neutts-types.ts     neuttsjs 运行时 API 的最小类型声明
   markdown.ts         Markdown/Obsidian 语法清洗与光标位置映射
-  audio-utils.ts      尾部停顿补齐、播放速率时长换算
+  audio-utils.ts      尾部停顿补齐
+  time-stretch.ts     WSOLA 时间拉伸（变速不变调，纯函数）
   ui.ts               迷你播放器 DOM 视图
   settings.ts         设置页（含模型状态检查）
   constants.ts        语言、音色、范围、默认设置、选项一致性处理

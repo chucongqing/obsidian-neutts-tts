@@ -1,8 +1,8 @@
 import type { ReaderEngine } from "./protocol";
 import type { EngineAudioEvent, EngineErrorEvent } from "./protocol";
-import { scaledDuration } from "./audio-utils";
 import { shouldSynthesizeNext } from "./buffer-policy";
 import { clampSpeed, resolveReaderOptions, type ReaderOptions } from "./constants";
+import { timeStretch } from "./time-stretch";
 
 export type ReaderState = "idle" | "loading" | "preparing" | "playing" | "paused" | "ended" | "error";
 
@@ -329,16 +329,18 @@ export class ReaderController {
         continue;
       }
 
-      const buffer = ctx.createBuffer(1, event.samples.length, event.sampleRate);
-      buffer.copyToChannel(event.samples, 0);
+      // Stretch the sentence offline (WSOLA) instead of changing playbackRate, so the speed
+      // setting changes tempo only and the voice keeps its original pitch.
+      const samples = speed === 1 ? event.samples : timeStretch(event.samples, speed, event.sampleRate);
+      const buffer = ctx.createBuffer(1, samples.length, event.sampleRate);
+      buffer.copyToChannel(samples, 0);
       const source = ctx.createBufferSource();
       source.buffer = buffer;
-      // Speed is implemented purely with playbackRate: it changes tempo and pitch together.
-      source.playbackRate.value = speed;
+      source.playbackRate.value = 1;
       source.connect(ctx.destination);
 
       const startAt = Math.max(ctx.currentTime + 0.06, run.endAt);
-      const duration = scaledDuration(buffer.duration, speed);
+      const duration = buffer.duration;
       const endAt = startAt + duration;
       run.endAt = endAt;
 
